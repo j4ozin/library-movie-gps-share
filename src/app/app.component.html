@@ -2,8 +2,22 @@
   <!-- Header -->
   <header class="header">
     <div class="container">
-      <h1 class="app-title">🎬 Library Movie</h1>
-      <p class="app-subtitle">Encontre seus filmes favoritos</p>
+      <div class="header-content">
+        <div class="header-text">
+          <h1 class="app-title">🎬 Library Movie</h1>
+          <p class="app-subtitle">Encontre seus filmes favoritos</p>
+        </div>
+        <div class="header-actions">
+          <button 
+            class="location-btn" 
+            (click)="showMyLocation()"
+            [disabled]="isLoadingLocation"
+            title="Ver minha localização">
+            <span *ngIf="!isLoadingLocation">📍 Minha Localização</span>
+            <span *ngIf="isLoadingLocation">🔄 Localizando...</span>
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -29,6 +43,58 @@
               <span *ngIf="!isLoading">🔍 Buscar</span>
               <span *ngIf="isLoading" class="loading-spinner">⏳ Buscando...</span>
             </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Location Display Section -->
+      <section class="location-section" *ngIf="showLocationInfo">
+        <div class="location-card">
+          <div class="location-header">
+            <h3>📍 Sua Localização</h3>
+            <button class="close-location-btn" (click)="hideLocation()">✕</button>
+          </div>
+          
+          <div class="location-loading" *ngIf="isLoadingLocation">
+            <div class="location-spinner"></div>
+            <p>Obtendo sua localização...</p>
+          </div>
+
+          <div class="location-error" *ngIf="locationError && !isLoadingLocation">
+            <p>❌ {{ locationError }}</p>
+            <button class="retry-location-btn" (click)="showMyLocation()">🔄 Tentar Novamente</button>
+          </div>
+
+          <div class="location-info" *ngIf="userLocationInfo && !isLoadingLocation && !locationError">
+            <div class="location-details">
+              <div class="location-item">
+                <strong>📍 Endereço:</strong>
+                <span>{{ userLocationInfo.address }}</span>
+              </div>
+              <div class="location-item">
+                <strong>🌐 Coordenadas:</strong>
+                <span>{{ userLocationInfo.latitude | number:'1.6-6' }}, {{ userLocationInfo.longitude | number:'1.6-6' }}</span>
+              </div>
+              <div class="location-item">
+                <strong>🎯 Precisão:</strong>
+                <span>{{ userLocationInfo.accuracy | number:'1.0-0' }} metros</span>
+              </div>
+            </div>
+            
+            <div class="location-actions">
+              <a 
+                [href]="getMyLocationMapLink()" 
+                target="_blank" 
+                class="location-map-btn">
+                🗺️ Ver no Google Maps
+              </a>
+              <button 
+                class="share-location-btn" 
+                (click)="shareLocation()"
+                title="Compartilhar localização">
+                📤 Compartilhar
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -74,7 +140,12 @@
 
       <!-- Movies Results -->
       <section class="results-section" *ngIf="movies.length > 0 && !isLoading">
-        <h2 class="results-title">Resultados da busca "{{ lastSearchTerm }}"</h2>
+        <div class="results-header">
+          <h2 class="results-title">Resultados da busca "{{ lastSearchTerm }}"</h2>
+          <button class="cinemas-btn" (click)="showNearbyCinemas()" title="Ver cinemas próximos">
+            🎬 Cinemas Próximos
+          </button>
+        </div>
         <div class="movies-grid">
           <div class="movie-card" *ngFor="let movie of movies" (click)="selectMovie(movie)">
             <div class="movie-poster">
@@ -100,6 +171,9 @@
           <p>Tente buscar com termos diferentes.</p>
         </div>
       </section>
+
+      <!-- Componente de cinemas próximos -->
+      <app-nearby-cinemas [movieTitle]="lastSearchTerm"></app-nearby-cinemas>
 
       <!-- Selected Movie Details -->
       <section class="movie-details" *ngIf="selectedMovie">
@@ -132,4 +206,7 @@
       <p>&copy; 2025 Library Movie - João Basante, A Besta Enjaulada</p>
     </div>
   </footer>
+
+  <!-- Componente PWA Install -->
+  <app-pwa-install></app-pwa-install>
 </div>
